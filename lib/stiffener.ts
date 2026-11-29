@@ -1,8 +1,9 @@
 import type { PcbStiffener } from "circuit-json"
+import type { PcbFoldResult } from "./fold-result"
+import { getStiffenerAnchor } from "./get-stiffener-anchor"
 import type { PcbFold } from "./pcb-fold"
 import { extrudePolygon } from "./polygon"
 import { foldRigidMesh, tryFoldRigidMesh } from "./rigid"
-import type { PcbFoldResult } from "./fold-result"
 import type { Point2, SurfaceMesh } from "./types"
 
 function getStiffenerOutline(stiffener: PcbStiffener): Point2[] {
@@ -25,14 +26,6 @@ function getStiffenerOutline(stiffener: PcbStiffener): Point2[] {
       ((x! * stiffener.width) / 2) * Math.sin(a) +
       ((y! * stiffener.height) / 2) * Math.cos(a),
   }))
-}
-
-function getStiffenerAnchor(outline: Point2[]) {
-  return {
-    x: outline.reduce((s, p) => s + p.x, 0) / outline.length,
-    y: outline.reduce((s, p) => s + p.y, 0) / outline.length,
-    z: 0,
-  }
 }
 
 /** Stiffener vertices stay board-local (+Z up, mm). Stiffeners are rigid and may
@@ -71,7 +64,7 @@ export function createStiffenerMesh({
 }
 
 /** Fold an already-created flat stiffener mesh in board-local +Z-up mm.
- * Retains createStiffenerMesh's outline-average anchor and reports bend-zone
+ * Retains createStiffenerMesh's interior anchor and reports bend-zone
  * collisions as data, allowing callers to reuse the same flat mesh on failure.
  */
 export function tryFoldStiffenerMesh<T extends SurfaceMesh>(
