@@ -153,12 +153,26 @@ export function getCadFoldContext(
     (e): e is PcbBendRecord =>
       e.type === "pcb_bend" && e.pcb_board_id === board.pcb_board_id,
   )
+  const outline =
+    board.outline !== undefined
+      ? board.outline.map((p) => ({
+          x: p.x - board.center.x,
+          y: p.y - board.center.y,
+        }))
+      : Number.isFinite(board.width) &&
+          Number.isFinite(board.height) &&
+          board.width! > 0 &&
+          board.height! > 0
+        ? [
+            { x: -board.width! / 2, y: -board.height! / 2 },
+            { x: board.width! / 2, y: -board.height! / 2 },
+            { x: board.width! / 2, y: board.height! / 2 },
+            { x: -board.width! / 2, y: board.height! / 2 },
+          ]
+        : undefined
   return {
     fold: createPcbFold(bends, board.thickness ?? 1.6, {
-      outline: board.outline?.map((p) => ({
-        x: p.x - board.center.x,
-        y: p.y - board.center.y,
-      })),
+      outline,
     }),
     boardCenter: board.center,
     flatMount: pcb.center,

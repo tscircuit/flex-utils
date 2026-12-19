@@ -34,6 +34,8 @@ export function foldSurfaceMesh<T extends SurfaceMesh>(
     }))
   })
   const { min, max } = mesh.boundingBox
+  const spanX = max.x - min.x
+  const spanY = max.y - min.y
   type Vertex = { p: Point3; uv: { u: number; v: number } }
   const split = ({
     polygon,
@@ -90,8 +92,8 @@ export function foldSurfaceMesh<T extends SurfaceMesh>(
       triangle.vertices.map((p, index) => ({
         p,
         uv: triangle.uvs?.[index] ?? {
-          u: (p.x - min.x) / (max.x - min.x),
-          v: 1 - (p.y - min.y) / (max.y - min.y),
+          u: spanX > EPS ? (p.x - min.x) / spanX : 0,
+          v: spanY > EPS ? 1 - (p.y - min.y) / spanY : 0,
         },
       })),
     ]
